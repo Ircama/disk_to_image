@@ -324,9 +324,11 @@ if ($MyInvocation.BoundParameters.Count -eq 0) {
 
 $disk = Get-Disk -Number $DiskNumber
 try {
-    $partitions = Get-Partition -DiskNumber $DiskNumber 2>&1 | Out-Null
-} catch {
-    $partitions = 0
+    $partitions = @(Get-Partition -DiskNumber $DiskNumber -ErrorAction Stop)
+}
+catch {
+    Write-Warning "Failed to retrieve partitions for disk $DiskNumber`: $_"
+    $partitions = @()
 }
 
 if (-not $partitions) {
